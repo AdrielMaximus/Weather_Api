@@ -1,0 +1,185 @@
+# Weather Console
+
+A simple command-line **Weather Console** written in Python that fetches current weather data from the **OpenWeatherMap** API and displays a tidy weather report for any city you type.
+
+---
+
+## Features
+
+- Query current weather by `city, country` (e.g., `São Paulo, BR`).
+- Displays: city name, condition, temperature, feels-like, min/max temp, humidity, wind speed.
+- Interactive loop — query multiple cities without restarting.
+- Exit the program by typing `exit`.
+
+---
+
+## Prerequisites
+
+- Python 3.8+ installed.
+- An OpenWeatherMap API key. You can get one for free at: https://openweathermap.org/api
+- The `requests` library:
+
+```bash
+pip install requests
+````
+
+---
+
+## Project Structure
+
+```
+weather_console/
+├── weather_console.py   # your main Python script
+└── README.md
+```
+
+---
+
+## How to Run
+
+1. Save your script as `weather_console.py`.
+2. Make sure you have the `requests` package:
+
+```bash
+pip install requests
+```
+
+3. Run the script:
+
+```bash
+python weather_console.py
+```
+
+4. At the prompt, type a city (example):
+
+```
+What city you want? Use city and country: São Paulo, BR
+```
+
+5. To exit, type:
+
+```
+exit
+```
+
+---
+
+## Example Output
+
+```
+🌦️  Welcome to the Weather Console!
+Type 'exit' to exit.
+
+What city you want? Use city and country: São Paulo, BR
+
+===== WEATHER REPORT =====
+City: São Paulo
+Condition: Few clouds
+Temperature: 23.0°C
+Feels like: 22.5°C
+Max temperature: 24.0°C
+Min temperature: 21.0°C
+Humidity: 52%
+Wind speed: 4.6 m/s
+==========================
+```
+
+---
+
+## Important Notes & Improvements
+
+### Do not hardcode your API key
+
+In your script you used `Api_key = "..."`. **Do not commit API keys** to version control. Instead, use environment variables or a `.env` file.
+
+**Recommended (environment variable):**
+
+```bash
+# Linux / macOS
+export OPENWEATHER_API_KEY="your_api_key_here"
+
+# Windows (PowerShell)
+setx OPENWEATHER_API_KEY "your_api_key_here"
+```
+
+Then in Python:
+
+```python
+import os
+API_KEY = os.getenv("OPENWEATHER_API_KEY")
+```
+
+### Use `.env` (optional)
+
+Install `python-dotenv` and create a `.env` file:
+
+```bash
+pip install python-dotenv
+```
+
+`.env`
+
+```
+OPENWEATHER_API_KEY=your_api_key_here
+```
+
+Python:
+
+```python
+from dotenv import load_dotenv
+import os
+
+load_dotenv()
+API_KEY = os.getenv("OPENWEATHER_API_KEY")
+```
+
+### Language of descriptions
+
+If you want the weather `description` in Portuguese or another language, append `&lang=pt_br` (or `en`, `es`, etc.) to the OpenWeather URL:
+
+```
+...&units=metric&lang=pt_br
+```
+
+### Error handling
+
+Consider improving error messages to show the actual API response message when `response.status_code != 200`:
+
+```python
+error = response.json().get("message", "Unknown error")
+print("Error:", response.status_code, error)
+```
+
+---
+
+## Optional: Dockerize (quick outline)
+
+Create a `Dockerfile`:
+
+```dockerfile
+FROM python:3.11-slim
+WORKDIR /app
+COPY . /app
+RUN pip install --no-cache-dir requests python-dotenv
+ENV PYTHONUNBUFFERED=1
+CMD ["python", "weather_console.py"]
+```
+
+Build and run:
+
+```bash
+docker build -t weather-console .
+docker run --env OPENWEATHER_API_KEY=your_api_key_here -it weather-console
+```
+
+---
+
+## License
+
+This project is provided as-is for learning purposes. Use and modify freely.
+
+---
+
+## Contributing
+
+Small improvements welcomed: better error handling, caching, history log, colored terminal output (e.g., `colorama`), or switching to a FastAPI web interface.
